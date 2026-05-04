@@ -21,7 +21,7 @@
     <div id="content">
       <div class="container-fluid">
         <h1 class="h3 mb-2 text-gray-800">Flexibility - Banking</h1>
-        <p class="mb-4">Voyage legs with positive Compliance Balance (credit).</p>
+        <p class="mb-4">Ship-year records with positive compliance surplus banked for future periods.</p>
 
         <div class="card shadow mb-4">
           <div class="card-body">
@@ -29,29 +29,29 @@
               <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
                 <thead>
                 <tr>
-                  <th>VRN</th>
-                  <th>Route</th>
-                  <th>Route Type</th>
-                  <th>Departure</th>
+                  <th>Ship</th>
+                  <th>Year</th>
                   <th>Total Energy (MJ)</th>
+                  <th>Total Emissions (tCO2e)</th>
                   <th>GHG Intensity (g/MJ)</th>
                   <th>Required (g/MJ)</th>
                   <th>Eligible Energy (TJ)</th>
-                  <th>Compliance Balance (tCO2e)</th>
+                  <th>Raw Balance (tCO2e)</th>
+                  <th>Banked Balance (tCO2e)</th>
                 </tr>
                 </thead>
                 <tbody>
-                {% for leg in legs %}
+                {% for row in rows %}
                   <tr>
-                    <td>{{ leg.vrn }}</td>
-                    <td>{{ leg.route_leg }}</td>
-                    <td>{{ leg.route_leg_type }}</td>
-                    <td>{{ leg.departure_dt }}</td>
-                    <td>{{ leg.total_energy_mj_scoped }}</td>
-                    <td>{{ leg.ghg_intensity_g_per_mj }}</td>
-                    <td>{{ leg.required_ghg_intensity_g_per_mj }}</td>
-                    <td>{{ leg.eligible_energy_tj }}</td>
-                    <td>{{ leg.compliance_balance_tco2e }}</td>
+                    <td>{{ row.ship.name }}</td>
+                    <td>{{ row.year }}</td>
+                    <td>{{ row.total_energy_mj|floatformat:3 }}</td>
+                    <td>{{ row.total_ghg_tco2e|floatformat:6 }}</td>
+                    <td>{{ row.actual_intensity_g_per_mj|floatformat:2 }}</td>
+                    <td>{{ row.required_intensity_g_per_mj|floatformat:2 }}</td>
+                    <td>{{ row.eligible_energy_tj|floatformat:6 }}</td>
+                    <td>{{ row.raw_balance_tco2e|floatformat:6 }}</td>
+                    <td>{{ row.banked_balance_tco2e|floatformat:6 }}</td>
                   </tr>
                 {% endfor %}
                 </tbody>

@@ -21,7 +21,7 @@
     <div id="content">
       <div class="container-fluid">
         <h1 class="h3 mb-2 text-gray-800">Flexibility - Pooling</h1>
-        <p class="mb-4">Select voyage legs (VRNs) and simulate whether the pool total balance stays non-negative.</p>
+        <p class="mb-4">Select ship-year records and simulate a FuelEU compliance pool across vessels.</p>
 
         <!-- RESULT CARD -->
         <div class="card shadow mb-4">
@@ -31,11 +31,11 @@
             {% else %}
               {% if pool_valid %}
                 <div class="alert alert-success mb-0">
-                  Pool valid. Total compliance balance is non-negative.
+                  Pool valid. Selected ship-year balances can be reallocated without creating a new deficit.
                 </div>
               {% else %}
                 <div class="alert alert-danger mb-0">
-                  Pool invalid. Total compliance balance is still negative.
+                  Pool invalid. The selected balances cannot offset all deficits.
                 </div>
               {% endif %}
 
@@ -43,7 +43,7 @@
 
               <div class="row">
                 <div class="col-md-4">
-                  <strong>Selected legs:</strong> {{ selected_legs|length }}
+                  <strong>Selected records:</strong> {{ selected_rows|length }}
                 </div>
                 <div class="col-md-4">
                   <strong>Total Eligible Energy (TJ):</strong> {{ total_eligible_tj|floatformat:6 }}
@@ -75,37 +75,35 @@
                   <thead>
                   <tr>
                     <th>Select</th>
-                    <th>VRN</th>
-                    <th>Route</th>
-                    <th>Route Type</th>
-                    <th>Departure</th>
+                    <th>Ship</th>
+                    <th>Year</th>
                     <th>Total Energy (MJ)</th>
+                    <th>Total Emissions (tCO2e)</th>
                     <th>GHG Intensity (g/MJ)</th>
                     <th>Required (g/MJ)</th>
                     <th>Eligible Energy (TJ)</th>
-                    <th>Compliance Balance (tCO2e)</th>
+                    <th>Final Balance (tCO2e)</th>
                   </tr>
                   </thead>
                   <tbody>
-                  {% for leg in legs %}
+                  {% for row in rows %}
                     <tr>
                       <td style="text-align:center;">
                         <input
                           type="checkbox"
-                          name="selected_leg_id"
-                          value="{{ leg.id }}"
-                          {% if selected_ids and leg.id|stringformat:"s" in selected_ids %}checked{% endif %}
+                          name="selected_history_id"
+                          value="{{ row.id }}"
+                          {% if selected_ids and row.id|stringformat:"s" in selected_ids %}checked{% endif %}
                         >
                       </td>
-                      <td>{{ leg.vrn }}</td>
-                      <td>{{ leg.route_leg }}</td>
-                      <td>{{ leg.route_leg_type }}</td>
-                      <td>{{ leg.departure_dt }}</td>
-                      <td>{{ leg.total_energy_mj_scoped }}</td>
-                      <td>{{ leg.ghg_intensity_g_per_mj }}</td>
-                      <td>{{ leg.required_ghg_intensity_g_per_mj }}</td>
-                      <td>{{ leg.eligible_energy_tj }}</td>
-                      <td>{{ leg.compliance_balance_tco2e }}</td>
+                      <td>{{ row.ship.name }}</td>
+                      <td>{{ row.year }}</td>
+                      <td>{{ row.total_energy_mj|floatformat:3 }}</td>
+                      <td>{{ row.total_ghg_tco2e|floatformat:6 }}</td>
+                      <td>{{ row.actual_intensity_g_per_mj|floatformat:2 }}</td>
+                      <td>{{ row.required_intensity_g_per_mj|floatformat:2 }}</td>
+                      <td>{{ row.eligible_energy_tj|floatformat:6 }}</td>
+                      <td>{{ row.final_balance_tco2e|floatformat:6 }}</td>
                     </tr>
                   {% endfor %}
                   </tbody>
@@ -114,6 +112,38 @@
             </form>
           </div>
         </div>
+
+        {% if pool_entries %}
+        <div class="card shadow mb-4">
+          <div class="card-body">
+            <h6 class="font-weight-bold text-primary">Pool Reallocation Result</h6>
+            <div class="table-responsive">
+              <table class="table table-bordered">
+                <thead>
+                <tr>
+                  <th>Ship</th>
+                  <th>Year</th>
+                  <th>Original Balance (tCO2e)</th>
+                  <th>Pool Adjustment (tCO2e)</th>
+                  <th>Pooled Final Balance (tCO2e)</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for entry in pool_entries %}
+                  <tr>
+                    <td>{{ entry.row.ship.name }}</td>
+                    <td>{{ entry.row.year }}</td>
+                    <td>{{ entry.row.final_balance_tco2e|floatformat:6 }}</td>
+                    <td>{{ entry.pool_adjustment_tco2e|floatformat:6 }}</td>
+                    <td>{{ entry.pooled_final_balance_tco2e|floatformat:6 }}</td>
+                  </tr>
+                {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        {% endif %}
 
       </div>
     </div>
@@ -130,7 +160,7 @@
 
 <script>
   function toggleAll(state) {
-    document.querySelectorAll('input[name="selected_leg_id"]').forEach(cb => cb.checked = state);
+    document.querySelectorAll('input[name="selected_history_id"]').forEach(cb => cb.checked = state);
   }
 </script>
 </body>

@@ -31,6 +31,10 @@
                 <tr>
                   <th>Ship</th>
                   <th>Year</th>
+                  <th>Total Energy (MJ)</th>
+                  <th>Total Emissions (tCO2e)</th>
+                  <th>Required (g/MJ)</th>
+                  <th>Raw Balance (tCO2e)</th>
                   <th>Action</th>
                   <th>Final Balance (tCO2e)</th>
                   <th>Eligible Energy (TJ)</th>
@@ -43,27 +47,19 @@
                 <tbody>
                 {% for r in rows %}
                   <tr>
-                    <td>{{ r.ship_name }}</td>
+                    <td>{{ r.ship.name }}</td>
                     <td>{{ r.year }}</td>
-                    <td>{{ r.action }}</td>
-                    <td>{{ r.final_balance_tco2e }}</td>
-                    <td>{{ r.eligible_energy_tj }}</td>
-                    <td>
-                      {% if r.actual_intensity_g_per_mj is None %}
-                        -
-                      {% else %}
-                        {{ r.actual_intensity_g_per_mj|floatformat:6 }}
-                      {% endif %}
-                    </td>
-                    <td>{{ r.penalty_level }}</td>
+                    <td>{{ r.total_energy_mj|floatformat:3 }}</td>
+                    <td>{{ r.total_ghg_tco2e|floatformat:6 }}</td>
+                    <td>{{ r.required_intensity_g_per_mj|floatformat:2 }}</td>
+                    <td>{{ r.raw_balance_tco2e|floatformat:6 }}</td>
+                    <td>{{ r.action_taken }}</td>
+                    <td>{{ r.final_balance_tco2e|floatformat:6 }}</td>
+                    <td>{{ r.eligible_energy_tj|floatformat:6 }}</td>
+                    <td>{{ r.actual_intensity_g_per_mj|floatformat:2 }}</td>
+                    <td>{{ r.penalty_multiplier_level }}</td>
                     <td>{{ r.penalty_multiplier }}</td>
-                    <td>
-                      {% if r.penalty_eur is None %}
-                        -
-                      {% else %}
-                        {{ r.penalty_eur|floatformat:2 }}
-                      {% endif %}
-                    </td>
+                    <td>{{ r.penalty_eur|floatformat:2 }}</td>
                   </tr>
                 {% endfor %}
                 </tbody>

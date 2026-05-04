@@ -281,16 +281,15 @@
                     <!-- Page Heading -->
                     <h1 class="h3 mb-2 text-gray-800">Fleet Management - Ship Compliance Strategies</h1>
                     <p class="mb-4">
-                        This page provides detailed information on the ships in our fleet. Each ship operates with
-                        different types of fuel and follows specific compliance strategies based on current emission levels.
-                        The information listed includes:
+                        This page shows the latest verified FuelEU-style compliance snapshot per ship, based on the
+                        yearly aggregation of voyage legs, fuels, shore power, and flexibility logic.
                     </p>
                     <ul>
                         <li>Ship Name and Type</li>
                         <li>Gross Tonnage (GT)</li>
-                        <li>Fuel Type</li>
-                        <li>Current Emission Level</li>
-                        <li>Compliance Strategies (LNG, Bio-MGO, e-Methanol, etc.)</li>
+                        <li>Configured compliance strategy and wind-assist flag</li>
+                        <li>Total energy and total emissions</li>
+                        <li>Actual GHG intensity, compliance balance, and penalty</li>
                     </ul>
                     <p class="mb-4">
                         You can access the <strong>Compliance History</strong> of each ship to examine past carbon
@@ -316,10 +315,14 @@
         <th>Name</th>
         <th>Type</th>
         <th>GT</th>
-        <th>Fuel Type</th>
         <th>Emission Level</th>
         <th>Compliance Strategy</th>
+        <th>Wind</th>
+        <th>Total Energy (MJ)</th>
+        <th>Total Emissions (tCO2e)</th>
         <th>GHG Intensity (gCO2eq/MJ)</th>
+        <th>Compliance Balance (tCO2e)</th>
+        <th>Penalty (€)</th>
     </tr>
 </thead>
 
@@ -328,10 +331,14 @@
         <th>Name</th>
         <th>Type</th>
         <th>GT</th>
-        <th>Fuel Type</th>
         <th>Emission Level</th>
         <th>Compliance Strategy</th>
+        <th>Wind</th>
+        <th>Total Energy (MJ)</th>
+        <th>Total Emissions (tCO2e)</th>
         <th>GHG Intensity (gCO2eq/MJ)</th>
+        <th>Compliance Balance (tCO2e)</th>
+        <th>Penalty (€)</th>
     </tr>
 </tfoot>
 
@@ -341,9 +348,11 @@
         <td>{{ ship.name }}</td>
         <td>{{ ship.ship_type }}</td>
         <td>{{ ship.gt }}</td>
-        <td>{{ ship.fuel_type }}</td>
         <td>{{ ship.emission_level }}</td>
         <td>{{ ship.compliance_strategy }}</td>
+        <td>{% if ship.has_wind_propulsion %}Yes{% else %}No{% endif %}</td>
+        <td>{{ ship.total_energy_mj|floatformat:3 }}</td>
+        <td>{{ ship.total_emissions_tco2e|floatformat:6 }}</td>
         <td>
             {% if ship.ghg_intensity_gco2eq_per_mj %}
                 {{ ship.ghg_intensity_gco2eq_per_mj|floatformat:4 }}
@@ -351,6 +360,8 @@
                 -
             {% endif %}
         </td>
+        <td>{{ ship.compliance_balance_tco2e|floatformat:6 }}</td>
+        <td>{{ ship.penalty_eur|floatformat:2 }}</td>
     </tr>
     {% endfor %}
 </tbody>

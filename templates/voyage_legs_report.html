@@ -54,7 +54,8 @@
             <div class="container-fluid">
                 <h1 class="h3 mb-2 text-gray-800">Voyage Legs Report</h1>
                 <p class="mb-4">
-                    Fuel amounts, energy, total GHG and intensity (scoped by route type).
+                    FuelEU voyage-leg calculations including well-to-wake emissions, methane slip, shore power, EU scope,
+                    compliance balance, and indicative penalty.
                 </p>
 
                 <div class="card shadow mb-4">
@@ -98,7 +99,9 @@
 
     <th>Shore Power (MJ)</th>
     <th>Total Energy (MJ)</th>
+    <th>Scoped Energy (MJ)</th>
     <th>Total GHG (tCO2e)</th>
+    <th>Scoped GHG (tCO2e)</th>
     <th>GHG Intensity (g/MJ)</th>
     <th>Required (g/MJ)</th>
     <th>Eligible Energy (TJ)</th>
@@ -141,9 +144,11 @@
 <td>{{ leg.non_cert_bio_energy_mj }}</td>
 
                                         <td>{{ leg.shore_power_energy_mj }}</td>
-                                        <td>{{ leg.total_energy_mj_scoped }}</td>
+                                        <td>{{ leg.total_energy_mj }}</td>
+                                        <td>{{ leg.scoped_total_energy_mj }}</td>
 
                                         <td>{{ leg.total_ghg_tco2e }}</td>
+                                        <td>{{ leg.scoped_total_ghg_tco2e }}</td>
                                         <td>{{ leg.ghg_intensity_g_per_mj }}</td>
                                     <td>{{ leg.required_ghg_intensity_g_per_mj }}</td>
 <td>{{ leg.eligible_energy_tj }}</td>
